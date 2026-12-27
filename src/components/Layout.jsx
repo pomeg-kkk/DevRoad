@@ -1,4 +1,5 @@
 import { NavLink, Outlet } from 'react-router-dom';
+
 import {
   LayoutDashboard,
   Map,
@@ -8,6 +9,8 @@ import {
   LogIn,
   Code2,
 } from 'lucide-react';
+
+import { useAuth } from '../context/AuthContext';
 
 const menus = [
   { path: '/', label: '대시보드', icon: LayoutDashboard },
@@ -19,16 +22,23 @@ const menus = [
 ];
 
 export default function Layout() {
+  const { user } = useAuth();
+
+  const visibleMenus = menus.filter(
+    (menu) => !user || menu.path !== '/login'
+  );
+
   return (
     <div className="app-layout">
       <aside className="sidebar">
+
         <div className="brand">
           <Code2 size={28} />
           <h1>DevRoad</h1>
         </div>
 
         <nav aria-label="주요 메뉴">
-          {menus.map(({ path, label, icon: Icon }) => (
+          {visibleMenus.map(({ path, label, icon: Icon }) => (
             <NavLink
               key={path}
               to={path}
@@ -42,6 +52,7 @@ export default function Layout() {
             </NavLink>
           ))}
         </nav>
+
       </aside>
 
       <main className="main-content">

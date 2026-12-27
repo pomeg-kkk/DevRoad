@@ -1,4 +1,11 @@
-import { Layers, CheckCircle, Activity, Clock } from 'lucide-react';
+import {
+  Layers,
+  CheckCircle,
+  Activity,
+  Clock,
+} from 'lucide-react';
+
+import { Link } from 'react-router-dom';
 
 import {
   StatCard,
@@ -8,15 +15,30 @@ import {
 } from '../components/MissionUi';
 
 import {
-  initialCourses,
-  initialMissions,
-  getMissionStats,
-} from '../lib/seedData';
+  Loading,
+  ErrorState,
+  EmptyState,
+} from '../components/AsyncStates';
+
+import { getMissionStats } from '../lib/seedData';
+import { useLearningData } from '../hooks/useLearningData';
 
 export default function Home() {
-  const stats = getMissionStats(initialMissions);
+  const { data, loading, error, retry } = useLearningData();
 
-  const activeMissions = initialMissions.filter(
+  if (loading) {
+    return <Loading message="학습 현황 불러오는 중..." />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={retry} />;
+  }
+
+  const { courses, missions } = data;
+
+  const stats = getMissionStats(missions);
+
+  const activeMissions = missions.filter(
     (mission) => mission.status === 'in_progress'
   );
 
@@ -64,25 +86,39 @@ export default function Home() {
         />
       </div>
 
-      <h3 className="section-heading">학습 과정별 진행 현황</h3>
+      <h3 className="section-heading">
+        학습 과정별 진행 현황
+      </h3>
 
-      <div className="course-grid">
-        {initialCourses.map((course) => (
-          <CourseProgress
-            key={course.id}
-            course={course}
-            missions={initialMissions.filter(
-              (mission) => mission.courseId === course.id
-            )}
-          />
-        ))}
-      </div>
+      {courses.length === 0 ? (
+        <div className="page-card">
+          <EmptyState message="등록된 학습 과정이 없습니다." />
 
-      <h3 className="section-heading">현재 진행 중인 미션</h3>
+          <Link className="primary-button" to="/profile">
+            기본 학습 데이터 가져오기
+          </Link>
+        </div>
+      ) : (
+        <div className="course-grid">
+          {courses.map((course) => (
+            <CourseProgress
+              key={course.id}
+              course={course}
+              missions={missions.filter(
+                (mission) => mission.course_id === course.id
+              )}
+            />
+          ))}
+        </div>
+      )}
+
+      <h3 className="section-heading">
+        현재 진행 중인 미션
+      </h3>
 
       <div className="mission-grid">
         {activeMissions.length === 0 ? (
-          <p>진행 중인 미션이 없습니다.</p>
+          <EmptyState message="진행 중인 미션이 없습니다." />
         ) : (
           activeMissions.map((mission) => (
             <MissionCard

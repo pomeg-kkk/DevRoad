@@ -1,68 +1,101 @@
-import { useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-
-import {
-  initialCourses,
-  initialMissions,
-} from '../lib/seedData';
+import { useState, useMemo } from 'react';
+import { Link, useLocation } from 'react-router-dom';
 
 import {
   MissionCard,
   CourseProgress,
-  StatusBadge,
 } from '../components/MissionUi';
 
-export { default as Roadmap } from './Roadmap';
+import {
+  Loading,
+  ErrorState,
+  EmptyState,
+} from '../components/AsyncStates';
 
-function Page({ title, children }) {
-  return (
-    <section>
-      <h2>{title}</h2>
-      <div className="page-card">{children}</div>
-    </section>
-  );
-}
+import { useLearningData } from '../hooks/useLearningData';
+
+export { default as Roadmap } from './Roadmap';
+export { default as MissionCreate } from './MissionCreate';
+export { default as MissionEdit } from './MissionEdit';
+export { default as MissionDetail } from './MissionDetail';
 
 export function Courses() {
+  const { data, loading, error, retry } = useLearningData();
+
+  if (loading) {
+    return <Loading message="학습 과정 조회 중..." />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={retry} />;
+  }
+
+  const { courses, missions } = data;
+
   return (
     <section>
       <h2>학습 과정 관리</h2>
 
-      <div className="course-grid">
-        {initialCourses.map((course) => (
-          <CourseProgress
-            key={course.id}
-            course={course}
-            missions={initialMissions.filter(
-              (mission) => mission.courseId === course.id
-            )}
-          />
-        ))}
-      </div>
+      {courses.length === 0 ? (
+        <EmptyState message="등록된 학습 과정이 없습니다." />
+      ) : (
+        <div className="course-grid">
+          {courses.map((course) => (
+            <CourseProgress
+              key={course.id}
+              course={course}
+              missions={missions.filter(
+                (mission) => mission.course_id === course.id
+              )}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 }
 
 export function Missions() {
+  const { data, loading, error, retry } = useLearningData();
+
+  const location = useLocation();
+
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
 
-  const keyword = search.trim().toLowerCase();
+  const filteredMissions = useMemo(() => {
+    const missions = data?.missions ?? [];
+    const keyword = search.trim().toLowerCase();
 
-  const filteredMissions = initialMissions.filter((mission) => {
-    const matchesSearch =
-      mission.title.toLowerCase().includes(keyword) ||
-      mission.code.includes(keyword);
+    return missions.filter((mission) => {
+      const matchesSearch =
+        mission.title.toLowerCase().includes(keyword) ||
+        mission.code.toLowerCase().includes(keyword);
 
-    const matchesStatus =
-      status === 'all' || mission.status === status;
+      const matchesStatus =
+        status === 'all' || mission.status === status;
 
-    return matchesSearch && matchesStatus;
-  });
+      return matchesSearch && matchesStatus;
+    });
+  }, [data, search, status]);
+
+  if (loading) {
+    return <Loading message="미션 목록 조회 중..." />;
+  }
+
+  if (error) {
+    return <ErrorState message={error} onRetry={retry} />;
+  }
 
   return (
     <section>
       <h2>미션 관리</h2>
+
+      {location.state?.notice && (
+        <p className="success-message" role="status">
+          {location.state.notice}
+        </p>
+      )}
 
       <Link className="primary-button" to="/missions/new">
         새 미션 등록
@@ -90,94 +123,32 @@ export function Missions() {
 
       <p>검색 결과: {filteredMissions.length}개</p>
 
-      <div className="mission-grid">
-        {filteredMissions.length === 0 ? (
-          <p>표시할 미션이 없습니다.</p>
-        ) : (
-          filteredMissions.map((mission) => (
-            <MissionCard key={mission.id} mission={mission} />
-          ))
-        )}
-      </div>
+      {filteredMissions.length === 0 ? (
+        <EmptyState message="표시할 미션이 없습니다." />
+      ) : (
+        <div className="mission-grid">
+          {filteredMissions.map((mission) => (
+            <MissionCard
+              key={mission.id}
+              mission={mission}
+            />
+          ))}
+        </div>
+      )}
     </section>
-  );
-}
-
-export function MissionDetail() {
-  const { id } = useParams();
-
-  const mission = initialMissions.find(
-    (item) => item.id === id
-  );
-
-  if (!mission) {
-    return (
-      <Page title="미션을 찾을 수 없습니다">
-        <Link to="/missions">미션 목록으로 돌아가기</Link>
-      </Page>
-    );
-  }
-
-  const course = initialCourses.find(
-    (item) => item.id === mission.courseId
-  );
-
-  return (
-    <Page title={mission.title}>
-      <p>학습 과정: {course?.name}</p>
-      <p>미션 번호: {mission.code}</p>
-      <p>진행 상태: <StatusBadge status={mission.status} /></p>
-
-      <Link
-        className="primary-button"
-        to={`/missions/${id}/edit`}
-      >
-        수정
-      </Link>
-    </Page>
-  );
-}
-
-export function MissionCreate() {
-  return (
-    <Page title="미션 등록">
-      <p>새로운 미션을 등록하는 페이지입니다.</p>
-    </Page>
-  );
-}
-
-export function MissionEdit() {
-  const { id } = useParams();
-
-  return (
-    <Page title="미션 수정">
-      <p>수정할 미션 ID: {id}</p>
-    </Page>
-  );
-}
-
-export function Login() {
-  return (
-    <Page title="로그인">
-      <p>로그인 기능을 구현할 페이지입니다.</p>
-    </Page>
-  );
-}
-
-export function Profile() {
-  return (
-    <Page title="프로필">
-      <p>사용자 정보 관리 페이지입니다.</p>
-    </Page>
   );
 }
 
 export function NotFound() {
   return (
-    <Page title="404 - 페이지를 찾을 수 없습니다">
-      <Link className="primary-button" to="/">
-        대시보드로 돌아가기
-      </Link>
-    </Page>
+    <section>
+      <h2>404 - 페이지를 찾을 수 없습니다</h2>
+
+      <div className="page-card">
+        <Link className="primary-button" to="/">
+          대시보드로 돌아가기
+        </Link>
+      </div>
+    </section>
   );
 }

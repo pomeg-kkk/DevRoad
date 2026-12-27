@@ -4,8 +4,13 @@ import {
   Route,
 } from 'react-router-dom';
 
+import { AuthProvider } from './context/AuthContext';
 import Layout from './components/Layout';
+import ProtectedRoute from './components/ProtectedRoute';
+
 import Home from './pages/Home';
+import Login from './pages/Login';
+import Profile from './pages/Profile';
 
 import {
   Roadmap,
@@ -14,32 +19,45 @@ import {
   MissionDetail,
   MissionCreate,
   MissionEdit,
-  Login,
-  Profile,
   NotFound,
 } from './pages/RoutePages';
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<Home />} />
+    <AuthProvider>
+      <BrowserRouter>
+        <Routes>
+          <Route element={<Layout />}>
 
-          <Route path="/roadmap" element={<Roadmap />} />
-          <Route path="/courses" element={<Courses />} />
+            <Route path="/login" element={<Login />} />
 
-          <Route path="/missions" element={<Missions />} />
-          <Route path="/missions/new" element={<MissionCreate />} />
-          <Route path="/missions/:id" element={<MissionDetail />} />
-          <Route path="/missions/:id/edit" element={<MissionEdit />} />
+            <Route element={<ProtectedRoute />}>
+              <Route path="/" element={<Home />} />
 
-          <Route path="/login" element={<Login />} />
-          <Route path="/profile" element={<Profile />} />
+              <Route path="/roadmap" element={<Roadmap />} />
+              <Route path="/courses" element={<Courses />} />
 
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
-    </BrowserRouter>
+              <Route path="/missions" element={<Missions />} />
+              <Route path="/missions/new" element={<MissionCreate />} />
+
+              <Route
+                path="/missions/:id"
+                element={<MissionDetail />}
+              />
+
+              <Route
+                path="/missions/:id/edit"
+                element={<MissionEdit />}
+              />
+
+              <Route path="/profile" element={<Profile />} />
+            </Route>
+
+            <Route path="*" element={<NotFound />} />
+
+          </Route>
+        </Routes>
+      </BrowserRouter>
+    </AuthProvider>
   );
 }
