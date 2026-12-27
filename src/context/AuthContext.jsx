@@ -1,29 +1,28 @@
 import {
-  createContext,
-  useContext,
   useEffect,
   useMemo,
   useState,
-} from 'react';
+} from "react";
 
-import { supabase } from '../lib/supabase';
-
-const AuthContext = createContext(null);
+import { supabase } from "../lib/supabase";
+import { AuthContext } from "./authState";
 
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    const { data } = supabase.auth.onAuthStateChange(
-      (_event, currentSession) => {
-        setSession(currentSession);
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange(
+      (_event, nextSession) => {
+        setSession(nextSession);
         setLoading(false);
       }
     );
 
     return () => {
-      data.subscription.unsubscribe();
+      subscription.unsubscribe();
     };
   }, []);
 
@@ -41,14 +40,4 @@ export function AuthProvider({ children }) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-export function useAuth() {
-  const context = useContext(AuthContext);
-
-  if (!context) {
-    throw new Error('AuthProvider 내부에서 사용해야 합니다.');
-  }
-
-  return context;
 }

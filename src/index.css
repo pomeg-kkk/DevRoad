@@ -472,3 +472,507 @@ button:disabled {
     grid-template-columns: 1fr;
   }
 }
+.course-form {
+  max-width: 650px;
+}
+
+.course-form .form-field {
+  margin-bottom: 18px;
+}
+
+.management-grid {
+  margin-top: 28px;
+}
+
+.course-management-card {
+  padding: 18px;
+  background: white;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+}
+
+.course-management-card .course-card {
+  padding: 12px 0;
+  border: none;
+}
+
+.course-type {
+  display: inline-block;
+  padding: 4px 12px;
+  border-radius: 20px;
+  background: #dbeafe;
+  color: #1d4ed8;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.progress-section + .progress-section {
+  margin-top: 20px;
+}
+/* ==============================
+   Theme Toggle
+============================== */
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 14px 16px;
+  margin-top: 24px;
+  border: 1px solid #334155;
+  border-radius: 10px;
+  background: #1e293b;
+  color: #e2e8f0;
+  font: inherit;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.theme-toggle:hover {
+  background: #334155;
+}
+
+.theme-toggle:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 3px;
+}
+
+/* ==============================
+   Dark Mode
+============================== */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] body,
+[data-theme="dark"] .app-layout,
+[data-theme="dark"] .main-content {
+  background: #0f172a;
+  color: #e2e8f0;
+}
+
+/* 사이드바 */
+
+[data-theme="dark"] .sidebar {
+  background: #020617;
+  border-right: 1px solid #1e293b;
+}
+
+[data-theme="dark"] .nav-link {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .nav-link:hover {
+  background: #1e293b;
+}
+
+[data-theme="dark"] .nav-link.active {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+/* 카드 및 패널 */
+
+[data-theme="dark"] :is(
+  .card,
+  .page-card,
+  .stat-card,
+  .course-card,
+  .mission-card,
+  .auth-card,
+  .form-card,
+  .preview-card,
+  .course-form,
+  .course-management-card,
+  .mission-form,
+  .mission-preview,
+  .roadmap-course,
+  .profile-card
+) {
+  background: #1e293b;
+  border-color: #334155;
+  color: #e2e8f0;
+}
+
+/* 제목 및 일반 텍스트 */
+
+[data-theme="dark"] :is(h1, h2, h3, h4, label) {
+  color: #f1f5f9;
+}
+
+[data-theme="dark"] :is(
+  .page-description,
+  .stat-heading,
+  .progress-heading,
+  .muted
+) {
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] :is(
+  .mission-code,
+  .text-link,
+  .auth-link
+) {
+  color: #93c5fd;
+}
+
+/* 입력 요소 */
+
+[data-theme="dark"] :is(input, select, textarea) {
+  background: #0f172a;
+  color: #f1f5f9;
+  border-color: #475569;
+}
+
+[data-theme="dark"] :is(input, textarea)::placeholder {
+  color: #94a3b8;
+}
+
+[data-theme="dark"] :is(input, select, textarea):focus {
+  outline: 2px solid #60a5fa;
+  outline-offset: 1px;
+}
+
+/* 학습 과정 선택 메뉴 스타일 보완 */
+
+.course-form select {
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font: inherit;
+}
+
+[data-theme="dark"] .course-form select {
+  border-color: #475569;
+}
+
+/* 진행률 */
+
+[data-theme="dark"] .progress-track {
+  background: #334155;
+}
+
+[data-theme="dark"] .progress-fill {
+  background: #3b82f6;
+}
+
+/* 상태 배지 */
+
+[data-theme="dark"] .status-completed {
+  background: #14532d;
+  color: #86efac;
+}
+
+[data-theme="dark"] .status-in_progress {
+  background: #1e3a8a;
+  color: #bfdbfe;
+}
+
+[data-theme="dark"] .status-planned {
+  background: #334155;
+  color: #cbd5e1;
+}
+
+[data-theme="dark"] .course-type {
+  background: #1e3a8a;
+  color: #bfdbfe;
+}
+
+/* 보조 버튼 */
+
+[data-theme="dark"] .secondary-button {
+  background: #334155;
+  color: #e2e8f0;
+}
+
+[data-theme="dark"] .secondary-button:hover {
+  background: #475569;
+}
+
+/* 성공 메시지 */
+
+[data-theme="dark"] :is(
+  .success-message,
+  .success-alert,
+  .alert-success
+) {
+  background: #14532d;
+  color: #bbf7d0;
+  border-color: #166534;
+}
+
+/* 오류 및 삭제 경고 */
+
+[data-theme="dark"] :is(
+  .error-message,
+  .error-state,
+  .error-alert,
+  .alert-error,
+  .delete-confirm,
+  .danger-panel
+) {
+  background: #450a0a;
+  color: #fecaca;
+  border-color: #991b1b;
+}
+
+/* 구분선 */
+
+[data-theme="dark"] :is(hr, .roadmap-stage) {
+  border-color: #334155;
+}
+/* ==============================
+   Responsive Layout
+============================== */
+
+.sidebar-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-header .brand {
+  font-weight: 700;
+}
+
+.mobile-menu-toggle {
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 10px;
+  background: transparent;
+  color: #f1f5f9;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.sidebar-navigation {
+  width: 100%;
+}
+
+.main-content,
+.stat-card,
+.course-card,
+.mission-card,
+.mission-form,
+.mission-preview {
+  min-width: 0;
+}
+
+/* 대시보드 여백 개선 */
+
+.page > section {
+  margin-top: 24px;
+}
+
+.page > .card {
+  padding: 24px;
+  border: 1px solid #e2e8f0;
+  border-radius: 16px;
+  background: #ffffff;
+}
+
+[data-theme="dark"] .page > .card {
+  background: #1e293b;
+  border-color: #334155;
+}
+
+.page > section > h2 {
+  font-size: 22px;
+  margin: 0 0 20px;
+}
+
+.mission-card,
+.course-card {
+  overflow-wrap: anywhere;
+}
+
+/* ==============================
+   Tablet
+============================== */
+
+@media (max-width: 1100px) {
+  .app-layout {
+    display: block;
+  }
+
+  .sidebar {
+    display: block;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    width: 100%;
+    height: auto;
+    min-height: 0;
+    padding: 14px 20px;
+    box-sizing: border-box;
+  }
+
+  .sidebar-header .brand {
+    margin: 0;
+  }
+
+  .mobile-menu-toggle {
+    display: flex;
+  }
+
+  .sidebar-navigation {
+    display: none;
+  }
+
+  .sidebar-navigation.is-open {
+    display: block;
+    margin-top: 16px;
+    max-height: 60vh;
+    overflow-y: auto;
+  }
+
+  .sidebar-navigation nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .sidebar-navigation .theme-toggle {
+    margin-top: 12px;
+  }
+
+  .main-content {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    padding: 24px;
+    box-sizing: border-box;
+  }
+
+  .stats-grid,
+  .course-grid,
+  .mission-grid,
+  .management-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .mission-form-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .mission-preview {
+    position: static;
+  }
+}
+
+/* ==============================
+   Mobile
+============================== */
+
+@media (max-width: 600px) {
+  .main-content {
+    padding: 16px;
+  }
+
+  .sidebar {
+    padding: 12px 16px;
+  }
+
+  h1 {
+    font-size: 26px;
+    line-height: 1.4;
+  }
+
+  h2 {
+    font-size: 20px;
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .stat-card {
+    padding: 16px;
+  }
+
+  .stat-card strong {
+    font-size: 28px;
+  }
+
+  .course-grid,
+  .mission-grid,
+  .management-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+
+  .page-card,
+  .page > .card,
+  .course-card,
+  .mission-card,
+  .mission-form,
+  .mission-preview,
+  .course-form {
+    padding: 16px;
+  }
+
+  .filter-controls {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .filter-controls input,
+  .filter-controls select {
+    width: 100%;
+    box-sizing: border-box;
+  }
+
+  .auth-card,
+  .auth-form {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .form-actions > button,
+  .form-actions > a {
+    flex: 1;
+  }
+
+  input,
+  select,
+  textarea {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+}
+
+@media (max-width: 360px) {
+  .stats-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+:root {
+  --stat-total: #64748b;
+  --stat-completed: #16a34a;
+  --stat-progress: #2563eb;
+  --stat-planned: #d97706;
+}
+
+:root[data-theme="dark"] {
+  --stat-total: #94a3b8;
+  --stat-completed: #4ade80;
+  --stat-progress: #60a5fa;
+  --stat-planned: #fbbf24;
+}

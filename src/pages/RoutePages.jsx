@@ -1,10 +1,7 @@
 import { useState, useMemo } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
-import {
-  MissionCard,
-  CourseProgress,
-} from '../components/MissionUi';
+import { MissionCard } from '../components/MissionUi';
 
 import {
   Loading,
@@ -15,45 +12,10 @@ import {
 import { useLearningData } from '../hooks/useLearningData';
 
 export { default as Roadmap } from './Roadmap';
+export { default as Courses } from './Courses';
 export { default as MissionCreate } from './MissionCreate';
 export { default as MissionEdit } from './MissionEdit';
 export { default as MissionDetail } from './MissionDetail';
-
-export function Courses() {
-  const { data, loading, error, retry } = useLearningData();
-
-  if (loading) {
-    return <Loading message="학습 과정 조회 중..." />;
-  }
-
-  if (error) {
-    return <ErrorState message={error} onRetry={retry} />;
-  }
-
-  const { courses, missions } = data;
-
-  return (
-    <section>
-      <h2>학습 과정 관리</h2>
-
-      {courses.length === 0 ? (
-        <EmptyState message="등록된 학습 과정이 없습니다." />
-      ) : (
-        <div className="course-grid">
-          {courses.map((course) => (
-            <CourseProgress
-              key={course.id}
-              course={course}
-              missions={missions.filter(
-                (mission) => mission.course_id === course.id
-              )}
-            />
-          ))}
-        </div>
-      )}
-    </section>
-  );
-}
 
 export function Missions() {
   const { data, loading, error, retry } = useLearningData();
@@ -62,6 +24,7 @@ export function Missions() {
 
   const [search, setSearch] = useState('');
   const [status, setStatus] = useState('all');
+  const [courseId, setCourseId] = useState('all');
 
   const filteredMissions = useMemo(() => {
     const missions = data?.missions ?? [];
@@ -75,9 +38,16 @@ export function Missions() {
       const matchesStatus =
         status === 'all' || mission.status === status;
 
-      return matchesSearch && matchesStatus;
+      const matchesCourse =
+        courseId === 'all' || mission.course_id === courseId;
+
+      return (
+        matchesSearch &&
+        matchesStatus &&
+        matchesCourse
+      );
     });
-  }, [data, search, status]);
+  }, [data, search, status, courseId]);
 
   if (loading) {
     return <Loading message="미션 목록 조회 중..." />;
@@ -108,6 +78,20 @@ export function Missions() {
           value={search}
           onChange={(event) => setSearch(event.target.value)}
         />
+
+        <select
+          aria-label="학습 과정 필터"
+          value={courseId}
+          onChange={(event) => setCourseId(event.target.value)}
+        >
+          <option value="all">전체 학습 과정</option>
+
+          {data.courses.map((course) => (
+            <option key={course.id} value={course.id}>
+              {course.name}
+            </option>
+          ))}
+        </select>
 
         <select
           aria-label="진행 상태 필터"
