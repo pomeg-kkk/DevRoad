@@ -266,3 +266,114 @@ Vercel의 Clone from GitHub 경로에서 별도 저장소가 생성되었을 수
 추가로 독립된 두 계정의 데이터 격리, 배포 상세 경로 직접 입력 후 새로고침, 테마 새로고침 유지, 태블릿 화면, 가입 이메일 리다이렉트 및 실제 소스 기준 컴포넌트·React 버전을 확인하면 검증 범위가 더 명확해집니다.
 
 증빙 이미지는 실제 화면을 기반으로 개인정보를 가리고 메타데이터를 제거한 사본입니다. 이 문서 묶음에는 애플리케이션의 전체 소스 코드나 실제 인증 정보가 포함되어 있지 않습니다.
+
+## 13. Props와 State의 차이 및 활용 위치 (평가 항목 #11)
+
+React에서 **Props는 부모 컴포넌트가 자식에게 전달하는 읽기 전용 입력값**이며, **State는 컴포넌트 내부에서 관리하는 변경 가능한 상태값**이다. Props는 부모에서 새 값을 전달하면 바뀔 수 있지만, 자식이 직접 수정해서는 안 된다. State는 setter를 이용하여 갱신을 요청하고, React는 다음 렌더링에서 변경된 값을 화면에 반영한다.
+
+| 구분 | Props | State |
+|---|---|---|
+| 관리 주체 | 부모 컴포넌트 | 상태를 소유하는 컴포넌트 |
+| 전달 방식 | 부모에서 자식으로 전달 | `useState` 등으로 관리 |
+| 변경 방법 | 부모에서 새 값을 전달 | setter로 상태 갱신을 요청 |
+| DevRoad 예시 | 미션 수정 시 넘겨주는 초기값 | 미션 폼에 사용자가 입력·수정하는 값 |
+
+### 실제 코드 위치와 역할
+
+- **`src/components/MissionForm.jsx`의 `initialValues = {}`**: 부모 컴포넌트에서 전달받는 Props이다. 신규 미션과 기존 미션 수정 화면이 동일한 폼 컴포넌트를 재사용할 수 있도록 초기값을 전달하는 역할이다.
+- **`src/components/MissionForm.jsx`의 `const [name, setName] = useState(...)`**: 평가에서 확인된 로컬 State 선언이다. 폼 내부에서 입력 상태를 기억하고 setter를 통해 변경을 반영한다.
+- **미션 번호·제목 등 제어 입력 필드**: 입력값을 React 상태와 연결한 뒤 사용자가 값을 수정하면 해당 State를 갱신한다. 따라서 폼 입력과 실시간 미리보기가 함께 변경된다.
+- **`MissionCard`, `StatCard`, `ProgressBar` 등 재사용 UI**: 상위 컴포넌트에서 계산한 미션 정보, 통계, 진행률을 Props로 전달하도록 구성했다. 같은 UI를 서로 다른 데이터로 반복 사용할 수 있다.
+
+예를 들어 수정 화면에서 기존 미션의 값을 부모가 Props로 전달하면 폼은 그 값을 초기 입력에 사용한다. 이후 사용자의 편집은 폼의 로컬 State가 관리하며, 저장을 통해 서버 데이터를 갱신한다. 부모에게 전달받은 Props 자체를 직접 수정하는 것이 아니다.
+
+이렇게 역할을 구분한 이유는 하나의 폼을 등록·수정 화면에서 재사용하면서 입력 상태와 초기 데이터의 책임을 명확히 분리하기 위해서이다.
+
+관련 화면: [미션 등록 폼](evidence/38_mission_create_form.webp), [실시간 미리보기](evidence/40_mission_live_preview.webp), [미션 수정 결과](evidence/43_mission_update_success.webp).
+
+## 14. State 변경이 렌더링에 반영되는 과정 (평가 항목 #14)
+
+React는 State의 변경에 따른 다음 UI를 계산하고 필요한 변경을 실제 화면에 반영한다. DevRoad에서는 **조회·입력·저장**이라는 세 지점에서 State 변경과 렌더링의 연결을 확인할 수 있다.
+
+| 구분 | 코드 위치 | 상태 변화 | 렌더링 변화 |
+|---|---|---|---|
+| 1. 조회 | `src/hooks/useLearningData.js`, `src/pages/Home.jsx`, 미션 목록 화면 | 조회 시작 시 로딩 상태, Supabase 응답 후 과정·미션 데이터 상태 갱신 | 로딩 화면에서 조회 결과로 전환. 데이터 배열로 목록 및 완료 통계 렌더링 |
+| 2. 입력 | `src/components/MissionForm.jsx` | 입력 이벤트에서 폼의 로컬 State 갱신 | 변경한 미션 번호·제목 등 입력과 실시간 미리보기에 즉시 반영 |
+| 3. 저장 | `src/pages/Courses.jsx`, 미션 등록·수정 화면 | 저장 성공 후 데이터 갱신 및 메시지 State 변경 | 성공 메시지 표시, 변경된 목록·상세·진행률 렌더링 |
+
+### 지점 1: 데이터 조회 → 목록 및 대시보드 렌더링
+
+페이지에서 공통 데이터 조회 로직을 사용하여 Supabase의 과정 및 미션을 요청한다. 조회 중에는 로딩 상태를 표시하고, 응답이 도착하여 데이터 상태가 갱신되면 페이지는 새 데이터 배열을 기준으로 미션 목록과 통계를 렌더링한다. 조회 실패 시에는 에러 상태를 표시하며 성공했으나 데이터나 검색 결과가 없으면 빈 상태를 표시한다.
+
+실제 초기 조회 결과는 전체 22개, 완료 4개, 진행 중 1개, 예정 17개이며, 전체 완료율은 4 ÷ 22 × 100 = 약 18.2%이다.
+
+증빙: [원격 대시보드](evidence/32_remote_dashboard.webp), [Supabase 요청 200](evidence/37_supabase_network_200.webp), [로딩](evidence/66_loading_state.webp), [조회 오류](evidence/67_network_error.webp).
+
+### 지점 2: 입력 State 변경 → 실시간 미리보기 렌더링
+
+미션 등록·수정 폼은 제어 컴포넌트 방식으로 입력을 관리한다. 사용자가 선택하거나 입력한 값이 State에 반영되면 React가 다시 렌더링하여 입력 필드뿐만 아니라 오른쪽 미션 미리보기 화면도 갱신한다.
+
+예를 들어 수정 중 미션 번호를 2-4로 입력하면 저장을 누르기 전에도 미리보기의 미션 번호가 2-4로 표시된다. 서버에 저장된 미션과 편집 중인 폼 상태는 구분된다.
+
+증빙: [미리보기 상태 변화](evidence/40_mission_live_preview.webp), [필수값 검증](evidence/39_form_validation_error.webp).
+
+### 지점 3: 저장 결과 → 성공 안내와 데이터 렌더링
+
+`src/pages/Courses.jsx`의 `setMessage('학습 과정이 수정되었습니다.');`는 학습 과정 저장에 성공했을 때 메시지 State를 변경하는 코드이다. 메시지가 화면에 반영되어 사용자에게 수정 성공을 알려준다. 변경된 과정·미션 데이터가 다시 반영되면 목록과 완료율도 최신 상태를 표시한다.
+
+미션 CRUD 실습에서는 완료된 테스트 미션을 등록하자 전체 미션이 22개에서 23개, 완료 미션이 4개에서 5개로 변경되었다. AI/SW 도구학습의 완료율은 1/19(5.3%)에서 2/20(10%)가 되었고, 테스트 미션 삭제 후 다시 원래 22개 및 완료 4개로 복귀했다.
+
+증빙: [과정 이름 수정](evidence/50_course_update_success.webp), [미션 등록 성공](evidence/41_mission_create_success.webp), [등록 후 대시보드](evidence/42_dashboard_after_create.webp), [등록 후 과정 진행률](evidence/42_3_course_progress_updated.webp), [삭제 후 대시보드](evidence/46_dashboard_after_delete.webp).
+
+이 세 사례는 조회 결과, 사용자 입력, 저장 결과라는 서로 다른 State 변경이 화면 렌더링에 연결되는 것을 보여준다.
+
+## 15. Supabase 선택 이유 및 연동 과정에서 겪은 어려움 (평가 항목 #16)
+
+### Supabase를 선택한 이유
+
+DevRoad의 핵심 기능은 학습 과정과 미션을 사용자별로 등록하고 조회·수정·삭제하며, 데이터가 새로고침이나 재접속 이후에도 유지되도록 하는 것이다. 브라우저의 localStorage는 테마와 같은 단순한 설정을 저장하기에는 적합하지만, 여러 기기에서 로그인한 사용자별 학습 데이터를 원격으로 공유하거나 관계형 데이터 제약과 접근 제어를 적용하는 데에는 한계가 있다.
+
+Supabase를 선택한 구체적인 이유는 다음과 같다.
+
+| 기술적 필요 | Supabase 선택 이유 | DevRoad 적용 |
+|---|---|---|
+| 원격 데이터 저장 | PostgreSQL 기반 관계형 데이터베이스를 사용할 수 있다. | courses, missions 테이블 구성 |
+| 관계 및 무결성 | 기본 키, 외래 키, 유일성 제약 등을 적용할 수 있다. | 과정과 미션의 1:N 관계 및 중복 미션 번호 방지 |
+| 빠른 API 연동 | JavaScript SDK로 DB 조회·등록·수정·삭제를 요청할 수 있다. | 클라이언트에서 원격 CRUD 요청 |
+| 사용자 인증 | 이메일 기반 회원가입·로그인 및 세션 관리 기능을 이용할 수 있다. | 로그인, 프로필, 보호 라우트 |
+| 사용자별 접근 제어 | Row Level Security(RLS) 정책으로 DB의 행 단위 접근을 제어할 수 있다. | 로그인 사용자 본인의 과정·미션만 관리하는 정책 |
+
+별도의 백엔드 서버와 인증 시스템을 처음부터 구축하는 방법도 있지만, 이번 미션에서는 React SPA 구현 및 원격 데이터 연동이라는 학습 목표에 집중하기 위해 Supabase를 선택하였다.
+
+### 연동 중 겪은 어려움과 해결 방법
+
+| 문제 | 원인 및 해결 방법 | 확인 결과 |
+|---|---|---|
+| `supabaseUrl is required` | Vite 환경 변수가 빠져 Supabase 클라이언트 초기화에 실패했다. `.env.local`의 `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`를 확인하고 개발 서버를 재시작했다. | 로그인 화면과 원격 조회 복구 |
+| `Invalid login credentials` | 잘못된 로그인 정보에 대한 인증 실패였다. 입력을 확인하고 인증 실패 메시지를 UI에 표시했다. | 인증 완료 프로필 표시 |
+| 사용자별 데이터 접근 제어 | 클라이언트 화면의 로그인 보호만으로는 DB 접근을 안전하게 통제할 수 없다. courses와 missions에 RLS를 활성화하고 authenticated 사용자를 대상으로 본인의 user_id를 확인하는 정책을 구성했다. | 두 테이블의 RLS 활성화 및 사용자별 접근 조건 확인 |
+| 동일 과정에서 미션 번호 중복 | 데이터 중복을 방지하는 제약과 오류 처리가 필요했다. 유효성 검증 및 DB 중복 오류 안내로 이를 처리했다. | 중복 등록 실패 메시지 확인 |
+| 네트워크 연결 실패 | DevTools Offline으로 원격 데이터 요청 실패를 재현했다. 로딩·오류·재시도 흐름을 제공하고 연결을 복구했다. | 재요청 HTTP 200 및 정상 화면 확인 |
+| 배포 환경 인증 설정 | 로컬 개발 주소와 배포 주소가 달라 인증 리다이렉트 설정 확인이 필요했다. Supabase Site URL에 Vercel 배포 주소를 설정하였다. | 배포 주소에서 인증 후 미션 22개 조회 확인 |
+
+관련 증빙: [환경 변수 오류](evidence/troubleshooting_03_supabase_env_error.png), [로그인 실패](evidence/24_login_failed.webp), [RLS 활성화](evidence/20_2_rls_enabled.webp), [RLS 정책](evidence/69_rls_policy_verification.webp), [중복 오류](evidence/47_duplicate_mission_error.webp), [네트워크 오류](evidence/67_network_error.webp), [네트워크 복구](evidence/67_2_network_recovery.webp), [배포 Site URL](evidence/76_2_supabase_site_url.webp), [배포 미션 조회](evidence/78_production_mission_list.webp).
+
+공개용 Supabase 키와 비밀 키의 역할을 구분하고, 서비스 역할 키나 비밀 키를 클라이언트 또는 공개 GitHub 저장소에 넣지 않는 것도 중요하다. 또한 관리자 권한의 DB 조회나 RLS 정책 설정 확인만으로 서로 다른 사용자 간 격리가 완전히 검증됐다고 볼 수는 없으므로 별도의 교차 계정 테스트가 필요하다.
+
+## 16. Vercel 배포 환경 CRUD 검증 (평가 항목 #5)
+
+배포 URL: https://dev-road-iuhr.vercel.app
+
+[배포 성공](evidence/75_vercel_deployment_success.webp) 및 [배포 환경 미션 22개 조회](evidence/78_production_mission_list.webp)는 확인하였다. 기존 CRUD 캡처는 개발 환경에서 확인한 증빙이며, 배포 환경의 생성·수정·삭제까지 검증했다고 볼 수는 없다.
+
+재평가 전 아래 테스트를 Vercel 배포 주소에서 로그인 후 직접 실행하고 결과를 캡처한다. 기존 실제 학습 미션은 변경하지 않고 별도의 테스트 미션을 사용한다.
+
+| CRUD | 검증 절차 | 기대 결과 | 증빙 예정 파일 |
+|---|---|---|---|
+| Create | 미사용 번호의 테스트 미션 등록 | 등록 성공 안내 및 신규 미션 상세 표시 | `79_production_mission_create.png` |
+| Read | 목록에서 테스트 미션 검색·상세 조회, 가능하다면 새로고침 | 방금 저장한 테스트 미션 표시 | `80_production_mission_read.png` |
+| Update | 테스트 미션 제목과 상태 수정 후 저장 | 수정 성공 안내 및 바뀐 값 표시 | `81_production_mission_update.png` |
+| Delete | 테스트 미션 삭제 | 삭제 성공 안내 및 목록에서 미션 제거 | `82_production_mission_delete.png` |
+| 삭제 후 확인 | 목록 재조회 또는 새로고침 | 테스트 미션이 남아 있지 않음, 원래 전체 수 복귀 | `83_production_mission_after_delete.png` |
+
+**현재 판정: 배포 조회 확인, 배포 환경의 생성·수정·삭제 증빙 추가 필요.** 실제 테스트를 완료한 뒤 결과 및 이미지 링크를 이 절에 추가한다.
