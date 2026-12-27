@@ -1,4 +1,18 @@
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
+
+import {
+  initialCourses,
+  initialMissions,
+} from '../lib/seedData';
+
+import {
+  MissionCard,
+  CourseProgress,
+  StatusBadge,
+} from '../components/MissionUi';
+
+export { default as Roadmap } from './Roadmap';
 
 function Page({ title, children }) {
   return (
@@ -9,47 +23,110 @@ function Page({ title, children }) {
   );
 }
 
-export function Roadmap() {
-  return (
-    <Page title="학습 로드맵">
-      <p>단계별 미션 진행 현황</p>
-    </Page>
-  );
-}
-
 export function Courses() {
   return (
-    <Page title="학습 과정 관리">
-      <p>입학연수 과정</p>
-      <p>AI/SW 도구학습 과정</p>
-    </Page>
+    <section>
+      <h2>학습 과정 관리</h2>
+
+      <div className="course-grid">
+        {initialCourses.map((course) => (
+          <CourseProgress
+            key={course.id}
+            course={course}
+            missions={initialMissions.filter(
+              (mission) => mission.courseId === course.id
+            )}
+          />
+        ))}
+      </div>
+    </section>
   );
 }
 
 export function Missions() {
+  const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('all');
+
+  const keyword = search.trim().toLowerCase();
+
+  const filteredMissions = initialMissions.filter((mission) => {
+    const matchesSearch =
+      mission.title.toLowerCase().includes(keyword) ||
+      mission.code.includes(keyword);
+
+    const matchesStatus =
+      status === 'all' || mission.status === status;
+
+    return matchesSearch && matchesStatus;
+  });
+
   return (
-    <Page title="미션 관리">
+    <section>
+      <h2>미션 관리</h2>
+
       <Link className="primary-button" to="/missions/new">
-        미션 등록
+        새 미션 등록
       </Link>
 
-      <ul>
-        <li>
-          <Link to="/missions/demo">
-            상세 페이지 이동 테스트
-          </Link>
-        </li>
-      </ul>
-    </Page>
+      <div className="filter-controls">
+        <input
+          aria-label="미션 검색"
+          placeholder="미션 이름 또는 번호 검색"
+          value={search}
+          onChange={(event) => setSearch(event.target.value)}
+        />
+
+        <select
+          aria-label="진행 상태 필터"
+          value={status}
+          onChange={(event) => setStatus(event.target.value)}
+        >
+          <option value="all">전체 상태</option>
+          <option value="completed">완료</option>
+          <option value="in_progress">진행 중</option>
+          <option value="planned">예정</option>
+        </select>
+      </div>
+
+      <p>검색 결과: {filteredMissions.length}개</p>
+
+      <div className="mission-grid">
+        {filteredMissions.length === 0 ? (
+          <p>표시할 미션이 없습니다.</p>
+        ) : (
+          filteredMissions.map((mission) => (
+            <MissionCard key={mission.id} mission={mission} />
+          ))
+        )}
+      </div>
+    </section>
   );
 }
 
 export function MissionDetail() {
   const { id } = useParams();
 
+  const mission = initialMissions.find(
+    (item) => item.id === id
+  );
+
+  if (!mission) {
+    return (
+      <Page title="미션을 찾을 수 없습니다">
+        <Link to="/missions">미션 목록으로 돌아가기</Link>
+      </Page>
+    );
+  }
+
+  const course = initialCourses.find(
+    (item) => item.id === mission.courseId
+  );
+
   return (
-    <Page title="미션 상세">
-      <p>미션 ID: {id}</p>
+    <Page title={mission.title}>
+      <p>학습 과정: {course?.name}</p>
+      <p>미션 번호: {mission.code}</p>
+      <p>진행 상태: <StatusBadge status={mission.status} /></p>
 
       <Link
         className="primary-button"
